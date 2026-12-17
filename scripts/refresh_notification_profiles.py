@@ -2,13 +2,12 @@
 import base64
 import json
 import os
-from pathlib import Path
 import plistlib
 import re
 import subprocess
 
 APP = "com.bra.b3llm0nts7st3ms"
-EXTENSION = APP + ".NotificationService"
+EXTENSION = APP + ".NotificationServiceExtension"
 GROUP = "group." + APP
 TEAM = "9D3B2A7S7D"
 
@@ -51,7 +50,7 @@ def main():
     children = [b for b in bundles
                 if b["attributes"]["identifier"].lower().startswith(APP + ".")]
     matches = [b for b in children
-               if b["attributes"]["identifier"].lower() == EXTENSION.lower()]
+               if b["attributes"]["identifier"] == EXTENSION]
     if len(matches) != 1:
         visible = ", ".join(b["attributes"]["identifier"] for b in children) or "none"
         raise SystemExit(f"Expected one iOS App ID for {EXTENSION}, found {len(matches)}. "
@@ -60,16 +59,6 @@ def main():
     bundle = matches[0]
     identifier = bundle["attributes"]["identifier"]
     print(f"Using registered extension ID: {identifier}", flush=True)
-    if identifier != EXTENSION:
-        # The extension derives its App Group from the exact parent ID.
-        if not identifier.startswith(APP + ".") or not os.getenv("CM_BUILD_DIR"):
-            raise SystemExit("Check extension ID case before signing. No profiles deleted.")
-        project = Path(os.environ["CM_BUILD_DIR"]) / "214BellmontSystems.xcodeproj/project.pbxproj"
-        original = project.read_text()
-        setting = f"PRODUCT_BUNDLE_IDENTIFIER = {EXTENSION};"
-        if setting not in original:
-            raise SystemExit("Extension build setting not found. No profiles deleted.")
-        project.write_text(original.replace(setting, f"PRODUCT_BUNDLE_IDENTIFIER = {identifier};"))
     profiles = resources("bundle-ids", "profiles", "--bundle-ids", resource_id(bundle),
                          "--type", "IOS_APP_STORE")
     # Validate the entire response before making any changes.

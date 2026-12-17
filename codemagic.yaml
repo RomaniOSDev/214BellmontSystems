@@ -8,7 +8,7 @@ workflows:
           XCODE_WORKSPACE: "214BellmontSystems.xcworkspace"
           XCODE_SCHEME: "214BellmontSystems"
           BUNDLE_ID: "com.bra.b3llm0nts7st3ms"
-          EXTENSION_BUNDLE_ID: "com.bra.b3llm0nts7st3ms.NotificationService"
+          EXTENSION_BUNDLE_ID: "com.bra.b3llm0nts7st3ms.NotificationServiceExtension"
           APP_STORE_APP_ID: 6776462102
         xcode: latest
         cocoapods: 1.14.2
