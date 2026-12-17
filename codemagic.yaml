@@ -27,7 +27,6 @@ workflows:
             set -eu
             app-store-connect fetch-signing-files "$BUNDLE_ID" --strict-match-identifier --type IOS_APP_STORE --create
             python3 scripts/refresh_notification_profiles.py
-            app-store-connect fetch-signing-files "$EXTENSION_BUNDLE_ID" --strict-match-identifier --type IOS_APP_STORE --create
         - name: Use system default keychain
           script: |
             keychain add-certificates
