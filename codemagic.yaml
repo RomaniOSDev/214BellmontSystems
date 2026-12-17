@@ -39,10 +39,18 @@ workflows:
             pod install
         - name: Build ipa for distribution
           script: |
+            #!/bin/bash
+            set -o pipefail
             xcode-project build-ipa \
               --workspace "$XCODE_WORKSPACE" \
               --scheme "$XCODE_SCHEME" \
+              --disable-xcpretty 2>&1 | tee "$CM_BUILD_DIR/xcode-archive.log" || {
+                status=$?
+                grep -Ei -C 2 'error:|fatal error|failed with|the following build commands failed' "$CM_BUILD_DIR/xcode-archive.log" | tail -100
+                exit "$status"
+              }
       artifacts:
+        - xcode-archive.log
         - build/ios/ipa/*.ipa
         - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
       publishing:
